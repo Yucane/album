@@ -30,7 +30,7 @@ document.head.append(caixa('style',`
 `));
 
 // Entrada
-const frase='Há 8 mil milhões de pessoas no mundo. E eu só quero tirar fotos tortas no elevador contigo.';
+const frase='Ninguém nos avisou que íamos rir sem motivo, ter saudades de quem acabou de sair e achar um elevador o melhor sítio do mundo.';
 const passos=['⚠️ Aviso: nível de fofura perigoso','A contar fotos no elevador… demasiadas','A medir quem gosta mais… deu discussão','A carregar o amor… 101%'];
 const entrada=caixa('div',`<p id="scan" aria-live="polite" style="font:600 2rem Caveat,cursive"></p><div id="final" hidden><q>${frase.split(' ').map((p,n)=>`<span style="animation-delay:${n*.18}s">${p}</span>`).join(' ')}</q><p style="margin:1.5rem">Iwane &amp; Luaia</p><button>Entrar no nosso mundo ♥</button></div>`);
 passos.forEach((t,n)=>setTimeout(()=>entrada.querySelector('#scan').textContent=t,n*1500));
@@ -114,3 +114,66 @@ $('#sim').onclick=e=>{$('#amor').textContent='Eu sabia! Também te amo ♥';for(
 
 // Um coração onde quer que toques
 addEventListener('click',e=>{if(!e.target.closest('button,img,dialog,#entrada'))coracao(e.clientX,e.clientY)});
+
+// ===== Mais interatividade =====
+document.head.append(caixa('style',`
+#elev{height:340vh;position:relative}
+#elev .pin{position:sticky;top:0;height:100vh;overflow:hidden;background:#000}
+#elev img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.porta{position:absolute;top:0;bottom:0;width:50%;z-index:2;background:linear-gradient(90deg,#3a3a42,#9a9aa6 50%,#3a3a42);box-shadow:0 0 40px #000}
+.porta.e{left:0}.porta.d{right:0}
+#andar{position:absolute;top:1.2rem;left:50%;translate:-50% 0;z-index:3;font:700 2rem monospace;color:#ff3b3b;background:#000;padding:.2rem 1rem;border-radius:8px}
+#elev small{position:absolute;bottom:2rem;width:100%;text-align:center;z-index:3;font:600 2rem Caveat,cursive;text-shadow:0 2px 10px #000}
+#rasp{position:relative;width:280px;height:360px;margin:auto;border-radius:12px;overflow:hidden}
+#rasp img{width:100%;height:100%;object-fit:cover;display:block}
+#rasp canvas{position:absolute;inset:0;touch-action:none;transition:opacity 1s}
+#lant{position:relative;width:min(100%,300px);aspect-ratio:3/4;margin:auto;overflow:hidden;border-radius:12px;touch-action:none;--x:-200px;--y:-200px}
+#lant img{width:100%;height:100%;object-fit:cover;display:block}
+#lant:after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle 75px at var(--x) var(--y),transparent,#000 100%)}
+.brilho{position:fixed;pointer-events:none;color:var(--ambar);z-index:9;animation:apaga .8s forwards}
+@keyframes apaga{to{opacity:0;translate:0 20px;scale:.2}}
+`));
+
+// Elevador que sobe ao fazer scroll
+const doElev=fotos.filter(f=>f.c==='elevador'),legendas=['Sobe connosco ↑','Andar 2: as primeiras caretas','Andar 3: a selfie torta','Andar 4: ainda não saímos','Andar 5: mais uma foto','Andar 6: a vizinha a olhar','Andar 7: quase lá','Andar 8: chegámos ♥'];
+const elev=caixa('section','<div class="pin"><img alt="Foto no elevador"><div class="porta e"></div><div class="porta d"></div><div id="andar">1</div><small></small></div>');elev.id='elev';
+jogos.before(elev);
+let andar=-1;
+function sobe(){
+  const r=elev.getBoundingClientRect(),p=Math.min(Math.max(-r.top/(r.height-innerHeight),0),.999),n=p*8|0,aberta=Math.sin((p*8-n)*Math.PI);
+  if(n!==andar){andar=n;elev.querySelector('img').src=doElev[n%doElev.length].s;$('#andar').textContent=n+1;elev.querySelector('small').textContent=legendas[n]}
+  elev.querySelector('.e').style.translate=-aberta*100+'%';elev.querySelector('.d').style.translate=aberta*100+'%';
+}
+addEventListener('scroll',sobe,{passive:true});sobe();
+
+// Raspadinha e lanterna
+jogos.append(caixa('div','<h3>Raspadinha</h3><p id="rmsg">Raspa com o dedo ou o rato.</p><div id="rasp"><img alt="Foto escondida"><canvas width="280" height="360"></canvas></div><button id="outra">Outra foto</button>','jogo'),
+ caixa('div','<h3>Lanterna</h3><p>Está escuro. Procura-nos.</p><div id="lant"><img alt="Foto no escuro"></div><button id="outra2">Outra foto</button>','jogo'));
+$('footer').before(...jogos.querySelectorAll('.jogo:nth-last-child(-n+2)'));
+const rc=$('#rasp canvas'),cx=rc.getContext('2d');let riscos=0;
+function nova(){
+  $('#rasp img').src=sorteia(fotos).s;cx.globalCompositeOperation='source-over';cx.fillStyle='#b9b9c4';cx.fillRect(0,0,280,360);
+  cx.fillStyle='#fff';cx.font='600 34px Caveat';cx.textAlign='center';cx.fillText('Raspa aqui ♥',140,185);
+  rc.style.opacity=1;rc.style.pointerEvents='auto';$('#rmsg').textContent='Raspa com o dedo ou o rato.';
+}
+rc.onpointermove=rc.onpointerdown=e=>{
+  if(!e.buttons)return;const r=rc.getBoundingClientRect();
+  cx.globalCompositeOperation='destination-out';cx.beginPath();cx.arc((e.clientX-r.left)*280/r.width,(e.clientY-r.top)*360/r.height,24,0,7);cx.fill();
+  if(++riscos%12)return;
+  const d=cx.getImageData(0,0,280,360).data;let c=0;for(let i=3;i<d.length;i+=160)if(!d[i])c++;
+  if(c/(d.length/160)>.5){rc.style.opacity=0;rc.style.pointerEvents='none';$('#rmsg').textContent='Lindos, não? ♥';coracao(innerWidth/2,innerHeight/2)}
+};
+$('#outra').onclick=nova;nova();
+const lant=$('#lant'),nova2=()=>lant.querySelector('img').src=sorteia(fotos).s;
+lant.onpointermove=e=>{const r=lant.getBoundingClientRect();lant.style.setProperty('--x',e.clientX-r.left+'px');lant.style.setProperty('--y',e.clientY-r.top+'px')};
+$('#outra2').onclick=nova2;nova2();
+
+// Cartas da galeria inclinam-se ao rato; rasto de brilhos
+const gr=$('#grelha');
+gr.addEventListener('pointermove',e=>{const c=e.target.closest('.c');if(!c||e.pointerType!=='mouse')return;const r=c.getBoundingClientRect();
+  c.style.transform=`perspective(700px) rotateY(${((e.clientX-r.left)/r.width-.5)*14}deg) rotateX(${(.5-(e.clientY-r.top)/r.height)*14}deg)`});
+gr.addEventListener('pointerout',e=>{const c=e.target.closest('.c');if(c)c.style.transform=''});
+let t0=0;addEventListener('pointermove',e=>{
+  if(e.pointerType!=='mouse'||e.timeStamp-t0<50)return;t0=e.timeStamp;
+  const s=el('span',{className:'brilho',textContent:'✦'});s.style.left=e.clientX+'px';s.style.top=e.clientY+'px';document.body.append(s);setTimeout(()=>s.remove(),800);
+});
