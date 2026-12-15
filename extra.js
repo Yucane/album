@@ -30,8 +30,11 @@ document.head.append(caixa('style',`
 `));
 
 // Entrada
-const frase='Entre tantas pessoas no mundo, o meu coração reconheceu o teu. E desde esse dia, casa deixou de ser um lugar.';
-const entrada=caixa('div',`<q>${frase.split(' ').map((p,n)=>`<span style="animation-delay:${n*.18}s">${p}</span>`).join(' ')}</q><p>Iwane &amp; Luaia</p><button>Entrar no nosso mundo ♥</button>`);
+const frase='Há 8 mil milhões de pessoas no mundo. E eu só quero tirar fotos tortas no elevador contigo.';
+const passos=['⚠️ Aviso: nível de fofura perigoso','A contar fotos no elevador… demasiadas','A medir quem gosta mais… deu discussão','A carregar o amor… 101%'];
+const entrada=caixa('div',`<p id="scan" aria-live="polite" style="font:600 2rem Caveat,cursive"></p><div id="final" hidden><q>${frase.split(' ').map((p,n)=>`<span style="animation-delay:${n*.18}s">${p}</span>`).join(' ')}</q><p style="margin:1.5rem">Iwane &amp; Luaia</p><button>Entrar no nosso mundo ♥</button></div>`);
+passos.forEach((t,n)=>setTimeout(()=>entrada.querySelector('#scan').textContent=t,n*1500));
+setTimeout(()=>{entrada.querySelector('#scan').remove();entrada.querySelector('#final').hidden=false},passos.length*1500);
 entrada.id='entrada';document.body.append(entrada);document.documentElement.style.overflow='hidden';
 entrada.querySelector('button').onclick=e=>{
   for(let n=0;n<30;n++)setTimeout(()=>coracao(Math.random()*innerWidth,innerHeight*(.3+Math.random()*.7)),n*40);
